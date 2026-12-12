@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>আমাদের জামাত - নামাজ ট্র্যাকার</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Hind Siliguri', sans-serif;
+      background-color: #f3f7f4;
+      color: #132a1e;
+    }
+    .prayer-card {
+      transition: all 0.18s ease;
+    }
+    .prayer-card:active {
+      transform: scale(0.98);
+    }
+    /* PDF প্রিন্টের জন্য পরিষ্কার ডিজাইন */
+    @media print {
+      body {
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #report-printable {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+      }
+      table {
+        page-break-inside: auto;
+      }
+      tr {
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-20">
+
+  <!-- টপ নেভিগেশন -->
+  <header class="no-print bg-gradient-to-r from-emerald-800 to-teal-700 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center text-xl">🕌</div>
+        <div>
+          <h1 class="text-lg font-bold leading-tight">আমাদের জামাত</h1>
+          <p class="text-xs text-emerald-100">দৈনিক ৫ ওয়াক্ত নামাজ ট্র্যাকার</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-share" class="bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition">
+          <span>🔗</span> <span>লিংক শেয়ার</span>
+        </button>
+        <button id="btn-switch-user" class="hidden bg-emerald-950/40 hover:bg-emerald-950/60 text-emerald-100 text-xs px-2.5 py-1.5 rounded-lg transition" title="প্রোফাইল পরিবর্তন">
+          👤 পরিবর্তন
+        </button>
+      </div>
+    </div>
+
+    <!-- ট্যাব বার -->
+    <div class="max-w-3xl mx-auto px-4 flex border-t border-white/10">
+      <button data-tab="tracker" class="tab-btn flex-1 py-2.5 text-sm font-semibold border-b-2 border-amber-300 text-white">
+        ✅ আমার নামাজ
+      </button>
+      <button data-tab="leaderboard" class="tab-btn flex-1 py-2.5 text-sm font-medium border-b-2 border-transparent text-emerald-100 hover:text-white">
+        🏆 লিডারবোর্ড
+      </button>
+      <button data-tab="report" class="tab-btn flex-1 py-2.5 text-sm font-medium border-b-2 border-transparent text-emerald-100 hover:text-white">
+        📄 PDF রিপোর্ট
+      </button>
+    </div>
+  </header>
+
+  <!-- ডেমো মোড সতর্কবার্তা (Firebase Config বসানোর আগ পর্যন্ত দেখাবে) -->
+  <div id="demo-banner" class="no-print hidden max-w-3xl mx-auto mt-3 px-4">
+    <div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-xl p-3 text-xs sm:text-sm">
+      <strong>ডেমো মোড চালু আছে:</strong> এখনো Firebase Config বসানো হয়নি, তাই ডেটা শুধু আপনার ফোনে সেভ হচ্ছে। সবার সাথে লাইভ ব্যবহার করতে <code>index.html</code> ফাইলে আপনার <code>firebaseConfig</code> বসিয়ে দিন।
+    </div>
+  </div>
+
+  <!-- মূল কন্টেন্ট -->
+  <main class="max-w-3xl mx-auto px-4 pt-4">
+
+    <!-- লোডিং ইন্ডিকেটর -->
+    <div id="loading-box" class="text-center py-12 text-emerald-800">
+      <div class="inline-block w-8 h-8 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mb-2"></div>
+      <p class="text-sm font-medium">ডেটা লোড হচ্ছে...</p>
+    </div>
+
+    <!-- ট্যাব ১: আমার নামাজ -->
+    <section id="tab-tracker" class="hidden space-y-4">
+      <!-- লগইন / রেজিস্ট্রেশন কার্ড (প্রোফাইল সিলেক্ট করা না থাকলে) -->
+      <div id="auth-section" class="hidden bg-white rounded-2xl shadow-sm border border-emerald-100 p-5">
+        <div class="text-center mb-5">
+          <div class="text-3xl mb-1">🌙</div>
+          <h2 class="text-xl font-bold text-emerald-900">আসসালামু আলাইকুম!</h2>
+          <p class="text-sm text-gray-600">নিজের প্রোফাইল তৈরি করুন অথবা আগের প্রোফাইলে ঢুকুন</p>
+        </div>
+
+        <div class="flex bg-emerald-50 p-1 rounded-xl mb-4">
+          <button id="auth-tab-new" class="flex-1 py-2 text-sm font-semibold rounded-lg bg-white text-emerald-800 shadow-sm">নতুন প্রোফাইল</button>
+          <button id="auth-tab-existing" class="flex-1 py-2 text-sm font-medium rounded-lg text-emerald-700">আগের প্রোফাইল</button>
+        </div>
+
+        <!-- নতুন প্রোফাইল ফর্ম -->
+        <form id="form-register" class="space-y-3">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">আপনার নাম *</label>
+            <input type="text" id="reg-name" required placeholder="যেমন: মো. রাহাদ হোসেন" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">মসজিদ বা মহল্লার নাম (ঐচ্ছিক)</label>
+            <input type="text" id="reg-area" placeholder="যেমন: বায়তুল মামুর জামে মসজিদ" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">৪ সংখ্যার সহজ পিন *</label>
+            <input type="tel" id="reg-pin" maxlength="4" pattern="[0-9]{4}" required placeholder="যেমন: 1234 (অন্য কেউ এডিট না করার জন্য)" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+          </div>
+          <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-3 rounded-xl shadow transition">
+            প্রোফাইল তৈরি করে শুরু করুন
+          </button>
+        </form>
+
+        <!-- আগের প্রোফাইল লগইন ফর্ম -->
+        <form id="form-login" class="hidden space-y-3">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">আপনার নাম সিলেক্ট করুন</label>
+            <select id="login-member-select" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+              <option value="">-- নাম বাছাই করুন --</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">আপনার ৪ সংখ্যার পিন</label>
+            <input type="tel" id="login-pin" maxlength="4" required placeholder="৪ সংখ্যার পিন দিন" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+          <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-3 rounded-xl shadow transition">
+            প্রোফাইলে প্রবেশ করুন
+          </button>
+        </form>
+      </div>
+
+      <!-- প্রোফাইল ড্যাশবোর্ড ও নামাজ মার্কিং -->
+      <div id="tracker-section" class="hidden space-y-4">
+        <!-- প্রোফাইল সারাংশ -->
+        <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-4">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 id="user-display-name" class="text-lg font-bold text-emerald-950"></h2>
+              <p id="user-display-area" class="text-xs text-gray-500"></p>
+            </div>
+            <div class="text-right">
+              <span id="user-streak-badge" class="inline-flex items-center gap-1 bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full">
+                🔥 ০ দিন টানা
+              </span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-emerald-50 rounded-xl p-2.5">
+              <div id="stat-today" class="text-lg font-bold text-emerald-800">০/৫</div>
+              <div class="text-[11px] text-emerald-700">নির্বাচিত দিন</div>
+            </div>
+            <div class="bg-amber-50 rounded-xl p-2.5">
+              <div id="stat-month-fajr" class="text-lg font-bold text-amber-800">০</div>
+              <div class="text-[11px] text-amber-700">এই মাসে ফজর</div>
+            </div>
+            <div class="bg-teal-50 rounded-xl p-2.5">
+              <div id="stat-month-total" class="text-lg font-bold text-teal-800">০</div>
+              <div class="text-[11px] text-teal-700">এই মাসে মোট</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- তারিখ পরিবর্তন -->
+        <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-3 flex items-center justify-between gap-2">
+          <button id="btn-prev-day" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-sm">◀ আগের দিন</button>
+          <div class="text-center">
+            <div id="selected-date-label" class="font-bold text-emerald-950 text-sm sm:text-base"></div>
+            <input type="date" id="date-picker" class="text-xs text-gray-500 bg-transparent text-center outline-none cursor-pointer" />
+          </div>
+          <button id="btn-next-day" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-sm disabled:opacity-40">পরের দিন ▶</button>
+        </div>
+
+        <!-- ৫ ওয়াক্তের বাটন -->
+        <div id="prayer-cards-container" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ট্যাব ২: লিডারবোর্ড -->
+    <section id="tab-leaderboard" class="hidden space-y-4">
+      <!-- ফিল্টার বাটন -->
+      <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-2 flex gap-1.5 overflow-x-auto">
+        <button data-filter="today" class="lb-filter-btn flex-1 py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-700 text-white whitespace-nowrap">আজ</button>
+        <button data-filter="week" class="lb-filter-btn flex-1 py-2 px-2 rounded-xl text-xs sm:text-sm font-medium text-gray-600 hover:bg-emerald-50 whitespace-nowrap">গত ৭ দিন</button>
+        <button data-filter="month" class="lb-filter-btn flex-1 py-2 px-2 rounded-xl text-xs sm:text-sm font-medium text-gray-600 hover:bg-emerald-50 whitespace-nowrap">এই মাস</button>
+        <button data-filter="all" class="lb-filter-btn flex-1 py-2 px-2 rounded-xl text-xs sm:text-sm font-medium text-gray-600 hover:bg-emerald-50 whitespace-nowrap">সর্বমোট</button>
+      </div>
+
+      <!-- শীর্ষ ৩ পডিয়াম -->
+      <div id="podium-container" class="grid grid-cols-3 gap-2 items-end pt-2"></div>
+
+      <!-- সম্পূর্ণ তালিকা -->
+      <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 overflow-hidden">
+        <div class="px-4 py-3 bg-emerald-50/70 border-b border-emerald-100 flex justify-between items-center">
+          <h3 class="font-bold text-emerald-950 text-sm">সকল সদস্যের অবস্থান</h3>
+          <span class="text-xs text-gray-500">বিস্তারিত দেখতে নামে ট্যাপ করুন</span>
+        </div>
+        <div id="leaderboard-list" class="divide-y divide-gray-100"></div>
+      </div>
+    </section>
+
+    <!-- ট্যাব ৩: PDF রিপোর্ট -->
+    <section id="tab-report" class="hidden space-y-4">
+      <!-- কন্ট্রোল প্যানেল (প্রিন্টে লুকানো থাকবে) -->
+      <div class="no-print bg-white rounded-2xl shadow-sm border border-emerald-100 p-4 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">রিপোর্টের ধরন</label>
+            <select id="report-type" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white outline-none">
+              <option value="community">সবার সম্মিলিত রিপোর্ট</option>
+              <option value="individual">ব্যক্তিগত বিস্তারিত রিপোর্ট</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">মাস নির্বাচন</label>
+            <input type="month" id="report-month" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white outline-none" />
+          </div>
+          <div id="report-member-wrap" class="hidden">
+            <label class="block text-xs font-semibold text-gray-600 mb-1">সদস্য নির্বাচন</label>
+            <select id="report-member" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white outline-none"></select>
+          </div>
+        </div>
+        <button id="btn-print-pdf" class="w-full sm:w-auto bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-5 py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 transition">
+          <span>🖨️</span> <span>PDF ডাউনলোড / প্রিন্ট করুন</span>
+        </button>
+        <p class="text-[11px] text-gray-500">টিপস: প্রিন্ট উইন্ডো ওপেন হলে Destination-এ <strong>Save as PDF</strong> সিলেক্ট করলেই পরিষ্কার বাংলা PDF সেভ হয়ে যাবে।</p>
+      </div>
+
+      <!-- প্রিন্টযোগ্য রিপোর্ট অংশ -->
+      <div id="report-printable" class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-5 sm:p-6">
+        <div class="border-b-2 border-emerald-800 pb-3 mb-4 flex justify-between items-end">
+          <div>
+            <h2 class="text-xl font-bold text-emerald-950">🕌 আমাদের জামাত — নামাজ রিপোর্ট</h2>
+            <p id="report-subtitle" class="text-sm text-gray-600 mt-0.5"></p>
+          </div>
+          <div class="text-right text-xs text-gray-500">
+            <div>তৈরির তারিখ: <span id="report-generated-date"></span></div>
+          </div>
+        </div>
+        <div id="report-content" class="overflow-x-auto"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- সদস্যের গত ৭ দিনের বিস্তারিত মোডাল -->
+  <div id="member-modal" class="no-print hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl">
+      <div class="flex justify-between items-start mb-3">
+        <div>
+          <h3 id="modal-member-name" class="text-lg font-bold text-emerald-950"></h3>
+          <p id="modal-member-sub" class="text-xs text-gray-500"></p>
+        </div>
+        <button id="btn-close-modal" class="text-gray-400 hover:text-gray-700 text-xl font-bold px-2">&times;</button>
+      </div>
+      <div id="modal-member-body" class="overflow-x-auto"></div>
+    </div>
+  </div>
+
+  <!-- টোস্ট নোটিফিকেশন -->
+  <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 bg-emerald-950 text-white text-sm px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
+
+  <!-- অ্যাপ্লিকেশন স্ক্রিপ্ট -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getFirestore, collection, doc, setDoc, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // =====================================================================
+    // এখানে ধাপ ১-এ পাওয়া আপনার নিজের FIREBASE CONFIG বসিয়ে দিন
+    // =====================================================================
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+    // =====================================================================
+
+    const WAQTS = [
+      { key: 'fajr', label: 'ফজর', short: 'ফ', icon: '🌅', badge: 'বিশেষ গুরুত্ব' },
+      { key: 'dhuhr', label: 'যোহর', short: 'যো', icon: '☀️', badge: '' },
+      { key: 'asr', label: 'আসর', short: 'আ', icon: '🌤️', badge: '' },
+      { key: 'maghrib', label: 'মাগরিব', short: 'মা', icon: '🌆', badge: '' },
+      { key: 'isha', label: 'এশা', short: 'এ', icon: '🌙', badge: '' }
+    ];
+
+    const BN_MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+
+    // --- হেল্পার ফাংশন ---
+    const toBn = (val) => String(val).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+
+    const escapeHtml = (str = '') =>
+      String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+    // লোকাল টাইমজোন (বাংলাদেশ) অনুযায়ী সঠিক YYYY-MM-DD
+    const getLocalDateStr = (d = new Date()) => {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    };
+
+    const shiftDate = (dateStr, delta) => {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + delta);
+      return getLocalDateStr(dt);
+    };
+
+    const formatBnDate = (dateStr) => {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return `${toBn(d)} ${BN_MONTHS[m - 1]} ${toBn(y)}`;
+    };
+
+    const formatBnMonth = (monthStr) => {
+      const [y, m] = monthStr.split('-').map(Number);
+      return `${BN_MONTHS[m - 1]} ${toBn(y)}`;
+    };
+
+    const showToast = (msg) => {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2500);
+    };
+
+    // --- অ্যাপ স্টেট ---
+    const todayStr = getLocalDateStr();
+    const state = {
+      members: [],
+      logs: {}, // key: `${memberId}_${date}`
+      currentMemberId: localStorage.getItem('jamat_member_id') || null,
+      selectedDate: todayStr,
+      activeTab: 'tracker',
+      lbFilter: 'month',
+      reportType: 'community',
+      reportMonth: todayStr.slice(0, 7),
+      reportMemberId: ''
+    };
+
+    const isFirebaseReady = firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY";
+    let db = null;
+
+    // --- ডাটাবেস সেটআপ (Firebase বা Demo LocalStorage) ---
+    function initData() {
+      if (isFirebaseReady) {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+
+        let loadedMembers = false;
+        let loadedLogs = false;
+        const finishLoad = () => {
+          if (loadedMembers && loadedLogs) {
+            document.getElementById('loading-box').classList.add('hidden');
+            renderAll();
+          }
+        };
+
+        onSnapshot(collection(db, 'members'), (snap) => {
+          state.members = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          state.members.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'bn'));
+          loadedMembers = true;
+          finishLoad();
+          if (loadedLogs) renderAll();
+        }, (err) => {
+          console.error(err);
+          showToast('ডেটা লোড করতে সমস্যা হয়েছে। Firestore Rules চেক করুন।');
+        });
+
+        onSnapshot(collection(db, 'logs'), (snap) => {
+          const map = {};
+          snap.docs.forEach(d => { map[d.id] = d.data(); });
+          state.logs = map;
+          loadedLogs = true;
+          finishLoad();
+          if (loadedMembers) renderAll();
+        });
+      } else {
+        document.getElementById('demo-banner').classList.remove('hidden');
+        state.members = JSON.parse(localStorage.getItem('jamat_demo_members') || '[]');
+        state.logs = JSON.parse(localStorage.getItem('jamat_demo_logs') || '{}');
+        document.getElementById('loading-box').classList.add('hidden');
+        renderAll();
+      }
+    }
+
+    async function saveNewMember(name, area, pin) {
+      const payload = { name: name.trim(), area: area.trim(), pin: pin.trim(), createdAt: Date.now() };
+      if (isFirebaseReady) {
+        const docRef = await addDoc(collection(db, 'members'), payload);
+        return docRef.id;
+      } else {
+        const id = 'm_' + Date.now();
+        state.members.push({ id, ...payload });
+        localStorage.setItem('jamat_demo_members', JSON.stringify(state.members));
+        renderAll();
+        return id;
+      }
+    }
+
+    async function saveLog(memberId, date, logObj) {
+      const docId = `${memberId}_${date}`;
+      const payload = { ...logObj, memberId, date, updatedAt: Date.now() };
+      state.logs[docId] = payload;
+      renderAll();
+
+      if (isFirebaseReady) {
+        try {
+          await setDoc(doc(db, 'logs', docId), payload);
+        } catch (err) {
+          console.error(err);
+          showToast('সেভ করতে সমস্যা হয়েছে! ইন্টারনেট বা Rules চেক করুন।');
+        }
+      } else {
+        localStorage.setItem('jamat_demo_logs', JSON.stringify(state.logs));
+      }
+    }
+
+    // --- হিসাব-নিকাশ ফাংশন ---
+    const getLog = (memberId, date) => state.logs[`${memberId}_${date}`] || { fajr: false, dhuhr: false, asr: false, maghrib: false, isha: false };
+
+    const countWaqts = (log) => WAQTS.reduce((sum, w) => sum + (log && log[w.key] ? 1 : 0), 0);
+
+    function getStreak(memberId) {
+      let streak = 0;
+      let cursor = getLocalDateStr();
+      // আজকের নামাজ এখনো মার্ক না করে থাকলে গতকাল থেকে হিসাব শুরু হবে
+      if (countWaqts(getLog(memberId, cursor)) === 0) {
+        cursor = shiftDate(cursor, -1);
+      }
+      while (countWaqts(getLog(memberId, cursor)) > 0) {
+        streak++;
+        cursor = shiftDate(cursor, -1);
+        if (streak > 3650) break;
+      }
+      return streak;
+    }
+
+    function getMemberStats(memberId, filter) {
+      const today = getLocalDateStr();
+      const monthPrefix = today.slice(0, 7);
+      const weekStart = shiftDate(today, -6);
+
+      let total = 0;
+      let fajr = 0;
+
+      Object.values(state.logs).forEach(log => {
+        if (log.memberId !== memberId || !log.date) return;
+        let match = false;
+        if (filter === 'today') match = (log.date === today);
+        else if (filter === 'week') match = (log.date >= weekStart && log.date <= today);
+        else if (filter === 'month') match = log.date.startsWith(monthPrefix);
+        else match = true;
+
+        if (match) {
+          total += countWaqts(log);
+          if (log.fajr) fajr++;
+        }
+      });
+
+      return { total, fajr, streak: getStreak(memberId) };
+    }
+
+    // --- UI রেন্ডারিং ---
+    function renderAll() {
+      // ট্যাব দৃশ্যমানতা
+      ['tracker', 'leaderboard', 'report'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', state.activeTab !== t);
+      });
+
+      const currentMember = state.members.find(m => m.id === state.currentMemberId);
+      if (state.currentMemberId && !currentMember && state.members.length > 0) {
+        state.currentMemberId = null;
+        localStorage.removeItem('jamat_member_id');
+      }
+
+      document.getElementById('btn-switch-user').classList.toggle('hidden', !currentMember);
+
+      renderTracker(currentMember);
+      renderLeaderboard();
+      renderReportControls();
+      renderReport();
+    }
+
+    function renderTracker(currentMember) {
+      const authEl = document.getElementById('auth-section');
+      const trackerEl = document.getElementById('tracker-section');
+
+      // লগইন ড্রপডাউন আপডেট
+      const selectEl = document.getElementById('login-member-select');
+      const prevVal = selectEl.value;
+      selectEl.innerHTML = '<option value="">-- নাম বাছাই করুন --</option>' +
+        state.members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}${m.area ? ' (' + escapeHtml(m.area) + ')' : ''}</option>`).join('');
+      selectEl.value = prevVal;
+
+      if (!currentMember) {
+        authEl.classList.remove('hidden');
+        trackerEl.classList.add('hidden');
+        return;
+      }
+
+      authEl.classList.add('hidden');
+      trackerEl.classList.remove('hidden');
+
+      document.getElementById('user-display-name').textContent = currentMember.name;
+      document.getElementById('user-display-area').textContent = currentMember.area || 'আমাদের এলাকার জামাত';
+
+      const monthStats = getMemberStats(currentMember.id, 'month');
+      const dayLog = getLog(currentMember.id, state.selectedDate);
+      const dayCount = countWaqts(dayLog);
+
+      document.getElementById('user-streak-badge').textContent = `🔥 ${toBn(monthStats.streak)} দিন টানা`;
+      document.getElementById('stat-today').textContent = `${toBn(dayCount)}/৫`;
+      document.getElementById('stat-month-fajr').textContent = toBn(monthStats.fajr);
+      document.getElementById('stat-month-total').textContent = toBn(monthStats.total);
+
+      const today = getLocalDateStr();
+      const labelPrefix = state.selectedDate === today ? 'আজ — ' : '';
+      document.getElementById('selected-date-label').textContent = labelPrefix + formatBnDate(state.selectedDate);
+      const picker = document.getElementById('date-picker');
+      picker.value = state.selectedDate;
+      picker.max = today;
+      document.getElementById('btn-next-day').disabled = (state.selectedDate >= today);
+
+      // ৫ ওয়াক্তের কার্ড
+      const container = document.getElementById('prayer-cards-container');
+      container.innerHTML = WAQTS.map(w => {
+        const done = !!dayLog[w.key];
+        const isFajr = w.key === 'fajr';
+        const cardStyle = done
+          ? 'bg-emerald-700 text-white border-emerald-700 shadow-md'
+          : (isFajr ? 'bg-amber-50/70 hover:bg-amber-50 border-amber-300 text-emerald-950' : 'bg-white hover:bg-emerald-50/50 border-emerald-100 text-emerald-950');
+
+        return `
+          <button data-waqt="${w.key}" class="prayer-card w-full flex items-center justify-between p-4 rounded-2xl border-2 ${cardStyle}">
+            <div class="flex items-center gap-3 text-left">
+              <span class="text-2xl">${w.icon}</span>
+              <div>
+                <div class="font-bold text-base sm:text-lg flex items-center gap-2">
+                  <span>${w.label}</span>
+                  ${w.badge ? `<span class="text-[10px] px-2 py-0.5 rounded-full ${done ? 'bg-white/20 text-white' : 'bg-amber-200 text-amber-900'}">${w.badge}</span>` : ''}
+                </div>
+                <div class="text-xs ${done ? 'text-emerald-100' : 'text-gray-500'}">
+                  ${done ? 'আলহামদুলিল্লাহ, আদায় হয়েছে' : 'পড়ে থাকলে এখানে ট্যাপ করুন'}
+                </div>
+              </div>
+            </div>
+            <div class="w-9 h-9 rounded-full flex items-center justify-center text-lg font-bold ${done ? 'bg-white text-emerald-700' : 'border-2 border-gray-300 text-transparent'}">
+              ✓
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-waqt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-waqt');
+          const updated = { ...getLog(currentMember.id, state.selectedDate) };
+          updated[key] = !updated[key];
+          saveLog(currentMember.id, state.selectedDate, updated);
+          if (updated[key]) showToast(`আলহামদুলিল্লাহ! ${WAQTS.find(x => x.key === key).label} যুক্ত হয়েছে`);
+        });
+      });
+    }
+
+    function renderLeaderboard() {
+      const ranked = state.members.map(m => ({
+        ...m,
+        ...getMemberStats(m.id, state.lbFilter)
+      })).sort((a, b) => (b.total - a.total) || (b.fajr - a.fajr) || (b.streak - a.streak));
+
+      // পডিয়াম (শীর্ষ ৩)
+      const podiumEl = document.getElementById('podium-container');
+      if (ranked.length === 0) {
+        podiumEl.innerHTML = '';
+        document.getElementById('leaderboard-list').innerHTML = '<p class="p-6 text-center text-sm text-gray-500">এখনো কোনো সদস্য যুক্ত হননি।</p>';
+        return;
+      }
+
+      const podiumOrder = [
+        { idx: 1, medal: '🥈', height: 'pt-4 pb-3', bg: 'bg-slate-100 border-slate-300' },
+        { idx: 0, medal: '🥇', height: 'pt-5 pb-4', bg: 'bg-amber-50 border-amber-300 shadow-sm' },
+        { idx: 2, medal: '🥉', height: 'pt-3 pb-3', bg: 'bg-orange-50 border-orange-200' }
+      ];
+
+      podiumEl.innerHTML = podiumOrder.map(p => {
+        const m = ranked[p.idx];
+        if (!m) return '<div></div>';
+        return `
+          <div class="text-center rounded-2xl border ${p.bg} ${p.height} px-2 cursor-pointer" data-open-member="${m.id}">
+            <div class="text-2xl mb-1">${p.medal}</div>
+            <div class="font-bold text-xs sm:text-sm text-emerald-950 truncate">${escapeHtml(m.name)}</div>
+            <div class="text-sm sm:text-base font-extrabold text-emerald-800 mt-0.5">${toBn(m.total)} ওয়াক্ত</div>
+            <div class="text-[11px] text-amber-800">ফজর: ${toBn(m.fajr)}</div>
+          </div>
+        `;
+      }).join('');
+
+      // সম্পূর্ণ তালিকা
+      const listEl = document.getElementById('leaderboard-list');
+      listEl.innerHTML = ranked.map((m, i) => {
+        const isMe = m.id === state.currentMemberId;
+        return `
+          <div data-open-member="${m.id}" class="flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-emerald-50/50 transition ${isMe ? 'bg-emerald-50/80' : ''}">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${i < 3 ? 'bg-emerald-700 text-white' : 'bg-gray-100 text-gray-700'}">
+                ${toBn(i + 1)}
+              </div>
+              <div class="min-w-0">
+                <div class="font-bold text-sm text-emerald-950 truncate">
+                  ${escapeHtml(m.name)} ${isMe ? '<span class="text-[10px] bg-emerald-200 text-emerald-900 px-1.5 py-0.5 rounded ml-1">আপনি</span>' : ''}
+                </div>
+                <div class="text-xs text-gray-500 flex items-center gap-2">
+                  <span>🌅 ফজর: ${toBn(m.fajr)}</span>
+                  <span>🔥 ${toBn(m.streak)} দিন</span>
+                </div>
+              </div>
+            </div>
+            <div class="text-right pl-2">
+              <div class="font-extrabold text-emerald-800 text-base">${toBn(m.total)}</div>
+              <div class="text-[10px] text-gray-500">ওয়াক্ত</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('[data-open-member]').forEach(el => {
+        el.addEventListener('click', () => openMemberModal(el.getAttribute('data-open-member')));
+      });
+    }
+
+    function openMemberModal(memberId) {
+      const m = state.members.find(x => x.id === memberId);
+      if (!m) return;
+      document.getElementById('modal-member-name').textContent = m.name;
+      document.getElementById('modal-member-sub').textContent = (m.area || 'আমাদের জামাত') + ' — গত ৭ দিনের নামাজ';
+
+      const today = getLocalDateStr();
+      let rows = '';
+      for (let i = 0; i < 7; i++) {
+        const d = shiftDate(today, -i);
+        const log = getLog(memberId, d);
+        rows += `
+          <tr class="border-b border-gray-100 text-center text-xs">
+            <td class="py-2 px-2 text-left font-medium text-gray-700 whitespace-nowrap">${formatBnDate(d)}</td>
+            ${WAQTS.map(w => `<td class="py-2 px-1.5 font-bold ${log[w.key] ? 'text-emerald-700' : 'text-gray-300'}">${log[w.key] ? '✓' : '—'}</td>`).join('')}
+          </tr>
+        `;
+      }
+
+      document.getElementById('modal-member-body').innerHTML = `
+        <table class="w-full">
+          <thead>
+            <tr class="bg-emerald-50 text-emerald-900 text-xs">
+              <th class="py-2 px-2 text-left rounded-tl-lg">তারিখ</th>
+              ${WAQTS.map(w => `<th class="py-2 px-1.5">${w.short}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+      document.getElementById('member-modal').classList.remove('hidden');
+    }
+
+    function renderReportControls() {
+      const monthEl = document.getElementById('report-month');
+      if (!monthEl.value) monthEl.value = state.reportMonth;
+
+      const memberWrap = document.getElementById('report-member-wrap');
+      memberWrap.classList.toggle('hidden', state.reportType !== 'individual');
+
+      const memberSel = document.getElementById('report-member');
+      if (!state.reportMemberId && state.members.length > 0) {
+        state.reportMemberId = state.currentMemberId || state.members[0].id;
+      }
+      memberSel.innerHTML = state.members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
+      memberSel.value = state.reportMemberId;
+    }
+
+    function renderReport() {
+      const [year, month] = state.reportMonth.split('-').map(Number);
+      const daysInMonth = new Date(year, month, 0).getDate();
+      const today = getLocalDateStr();
+      const maxDayCount = state.reportMonth === today.slice(0, 7) ? Number(today.slice(8, 10)) : daysInMonth;
+      const possibleWaqts = Math.max(maxDayCount * 5, 1);
+
+      document.getElementById('report-generated-date').textContent = formatBnDate(today);
+
+      if (state.reportType === 'community') {
+        document.getElementById('report-subtitle').textContent = `সবার সম্মিলিত মাসিক রিপোর্ট — ${formatBnMonth(state.reportMonth)}`;
+
+        const rows = state.members.map(m => {
+          let total = 0, fajr = 0;
+          for (let d = 1; d <= daysInMonth; d++) {
+            const ds = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const log = getLog(m.id, ds);
+            total += countWaqts(log);
+            if (log.fajr) fajr++;
+          }
+          const pct = Math.min(100, Math.round((total / possibleWaqts) * 100));
+          return { ...m, total, fajr, pct };
+        }).sort((a, b) => (b.total - a.total) || (b.fajr - a.fajr));
+
+        document.getElementById('report-content').innerHTML = `
+          <table class="w-full border-collapse text-sm">
+            <thead>
+              <tr class="bg-emerald-800 text-white">
+                <th class="border border-emerald-800 px-2.5 py-2 text-center">ক্রম</th>
+                <th class="border border-emerald-800 px-3 py-2 text-left">নাম</th>
+                <th class="border border-emerald-800 px-3 py-2 text-left">মসজিদ/এলাকা</th>
+                <th class="border border-emerald-800 px-2.5 py-2 text-center">ফজর</th>
+                <th class="border border-emerald-800 px-2.5 py-2 text-center">মোট ওয়াক্ত</th>
+                <th class="border border-emerald-800 px-2.5 py-2 text-center">শতকরা</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map((r, i) => `
+                <tr class="${i % 2 === 0 ? 'bg-white' : 'bg-emerald-50/40'}">
+                  <td class="border border-gray-300 px-2.5 py-2 text-center font-bold">${toBn(i + 1)}</td>
+                  <td class="border border-gray-300 px-3 py-2 font-semibold">${escapeHtml(r.name)}</td>
+                  <td class="border border-gray-300 px-3 py-2 text-gray-600">${escapeHtml(r.area || '—')}</td>
+                  <td class="border border-gray-300 px-2.5 py-2 text-center font-semibold text-amber-800">${toBn(r.fajr)}</td>
+                  <td class="border border-gray-300 px-2.5 py-2 text-center font-bold text-emerald-800">${toBn(r.total)}</td>
+                  <td class="border border-gray-300 px-2.5 py-2 text-center">${toBn(r.pct)}%</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      } else {
+        const m = state.members.find(x => x.id === state.reportMemberId);
+        if (!m) {
+          document.getElementById('report-content').innerHTML = '<p class="text-sm text-gray-500">কোনো সদস্য পাওয়া যায়নি।</p>';
+          return;
+        }
+        document.getElementById('report-subtitle').textContent = `ব্যক্তিগত রিপোর্ট: ${m.name} — ${formatBnMonth(state.reportMonth)}`;
+
+        let total = 0, fajr = 0, trs = '';
+        for (let d = 1; d <= daysInMonth; d++) {
+          const ds = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const log = getLog(m.id, ds);
+          const daySum = countWaqts(log);
+          total += daySum;
+          if (log.fajr) fajr++;
+          trs += `
+            <tr class="${d % 2 === 0 ? 'bg-emerald-50/30' : 'bg-white'} text-center text-xs sm:text-sm">
+              <td class="border border-gray-300 px-2 py-1.5 text-left">${formatBnDate(ds)}</td>
+              ${WAQTS.map(w => `<td class="border border-gray-300 px-2 py-1.5 font-bold ${log[w.key] ? 'text-emerald-700' : 'text-gray-300'}">${log[w.key] ? '✓' : '—'}</td>`).join('')}
+              <td class="border border-gray-300 px-2 py-1.5 font-bold">${toBn(daySum)}/৫</td>
+            </tr>
+          `;
+        }
+
+        document.getElementById('report-content').innerHTML = `
+          <div class="grid grid-cols-3 gap-2 mb-4 text-center bg-emerald-50 p-3 rounded-xl border border-emerald-200">
+            <div><div class="text-xs text-gray-600">মোট ওয়াক্ত</div><div class="text-lg font-bold text-emerald-900">${toBn(total)}</div></div>
+            <div><div class="text-xs text-gray-600">মোট ফজর</div><div class="text-lg font-bold text-amber-800">${toBn(fajr)}</div></div>
+            <div><div class="text-xs text-gray-600">নিয়মিততা</div><div class="text-lg font-bold text-teal-800">${toBn(Math.min(100, Math.round((total / possibleWaqts) * 100)))}%</div></div>
+          </div>
+          <table class="w-full border-collapse">
+            <thead>
+              <tr class="bg-emerald-800 text-white text-xs sm:text-sm">
+                <th class="border border-emerald-800 px-2 py-2 text-left">তারিখ</th>
+                ${WAQTS.map(w => `<th class="border border-emerald-800 px-2 py-2">${w.label}</th>`).join('')}
+                <th class="border border-emerald-800 px-2 py-2">মোট</th>
+              </tr>
+            </thead>
+            <tbody>${trs}</tbody>
+          </table>
+        `;
+      }
+    }
+
+    // --- ইভেন্ট লিসেনার ---
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeTab = btn.getAttribute('data-tab');
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          const active = b.getAttribute('data-tab') === state.activeTab;
+          b.className = `tab-btn flex-1 py-2.5 text-sm border-b-2 ${active ? 'font-semibold border-amber-300 text-white' : 'font-medium border-transparent text-emerald-100 hover:text-white'}`;
+        });
+        renderAll();
+      });
+    });
+
+    document.getElementById('auth-tab-new').addEventListener('click', () => {
+      document.getElementById('form-register').classList.remove('hidden');
+      document.getElementById('form-login').classList.add('hidden');
+      document.getElementById('auth-tab-new').className = 'flex-1 py-2 text-sm font-semibold rounded-lg bg-white text-emerald-800 shadow-sm';
+      document.getElementById('auth-tab-existing').className = 'flex-1 py-2 text-sm font-medium rounded-lg text-emerald-700';
+    });
+
+    document.getElementById('auth-tab-existing').addEventListener('click', () => {
+      document.getElementById('form-register').classList.add('hidden');
+      document.getElementById('form-login').classList.remove('hidden');
+      document.getElementById('auth-tab-existing').className = 'flex-1 py-2 text-sm font-semibold rounded-lg bg-white text-emerald-800 shadow-sm';
+      document.getElementById('auth-tab-new').className = 'flex-1 py-2 text-sm font-medium rounded-lg text-emerald-700';
+    });
+
+    document.getElementById('form-register').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value;
+      const area = document.getElementById('reg-area').value;
+      const pin = document.getElementById('reg-pin').value;
+      try {
+        const id = await saveNewMember(name, area, pin);
+        state.currentMemberId = id;
+        localStorage.setItem('jamat_member_id', id);
+        e.target.reset();
+        showToast('প্রোফাইল তৈরি হয়েছে! জাযাকাল্লাহু খাইরান');
+        renderAll();
+      } catch (err) {
+        console.error(err);
+        showToast('প্রোফাইল তৈরি করা যায়নি। Firebase কনফিগ ও Rules চেক করুন।');
+      }
+    });
+
+    document.getElementById('form-login').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('login-member-select').value;
+      const pin = document.getElementById('login-pin').value.trim();
+      const m = state.members.find(x => x.id === id);
+      if (!m) return showToast('দয়া করে আপনার নাম সিলেক্ট করুন');
+      if (m.pin !== pin) return showToast('পিন নম্বরটি সঠিক নয়!');
+      state.currentMemberId = m.id;
+      localStorage.setItem('jamat_member_id', m.id);
+      e.target.reset();
+      showToast(`স্বাগতম, ${m.name}!`);
+      renderAll();
+    });
+
+    document.getElementById('btn-switch-user').addEventListener('click', () => {
+      if (confirm('আপনি কি অন্য প্রোফাইলে যেতে চান?')) {
+        state.currentMemberId = null;
+        localStorage.removeItem('jamat_member_id');
+        state.activeTab = 'tracker';
+        renderAll();
+      }
+    });
+
+    document.getElementById('btn-prev-day').addEventListener('click', () => {
+      state.selectedDate = shiftDate(state.selectedDate, -1);
+      renderAll();
+    });
+
+    document.getElementById('btn-next-day').addEventListener('click', () => {
+      const next = shiftDate(state.selectedDate, 1);
+      if (next <= getLocalDateStr()) {
+        state.selectedDate = next;
+        renderAll();
+      }
+    });
+
+    document.getElementById('date-picker').addEventListener('change', (e) => {
+      if (e.target.value && e.target.value <= getLocalDateStr()) {
+        state.selectedDate = e.target.value;
+        renderAll();
+      }
+    });
+
+    document.querySelectorAll('.lb-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.lbFilter = btn.getAttribute('data-filter');
+        document.querySelectorAll('.lb-filter-btn').forEach(b => {
+          const active = b.getAttribute('data-filter') === state.lbFilter;
+          b.className = `lb-filter-btn flex-1 py-2 px-2 rounded-xl text-xs sm:text-sm whitespace-nowrap ${active ? 'font-semibold bg-emerald-700 text-white' : 'font-medium text-gray-600 hover:bg-emerald-50'}`;
+        });
+        renderLeaderboard();
+      });
+    });
+
+    document.getElementById('report-type').addEventListener('change', (e) => {
+      state.reportType = e.target.value;
+      renderReportControls();
+      renderReport();
+    });
+
+    document.getElementById('report-month').addEventListener('change', (e) => {
+      if (e.target.value) {
+        state.reportMonth = e.target.value;
+        renderReport();
+      }
+    });
+
+    document.getElementById('report-member').addEventListener('change', (e) => {
+      state.reportMemberId = e.target.value;
+      renderReport();
+    });
+
+    document.getElementById('btn-print-pdf').addEventListener('click', () => window.print());
+
+    document.getElementById('btn-close-modal').addEventListener('click', () => {
+      document.getElementById('member-modal').classList.add('hidden');
+    });
+
+    document.getElementById('member-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'member-modal') e.target.classList.add('hidden');
+    });
+
+    // ক্লিন URL শেয়ার (fbclid ছাড়া)
+    document.getElementById('btn-share').addEventListener('click', async () => {
+      const cleanUrl = window.location.origin + window.location.pathname;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'আমাদের জামাত - নামাজ ট্র্যাকার', text: 'প্রতিদিনের ৫ ওয়াক্ত নামাজ ট্র্যাক করতে এই লিংকে ঢুকুন:', url: cleanUrl });
+          return;
+        } catch (_) {}
+      }
+      try {
+        await navigator.clipboard.writeText(cleanUrl);
+        showToast('লিংক কপি হয়েছে! এখন গ্রুপে শেয়ার করুন।');
+      } catch (_) {
+        prompt('এই লিংকটি কপি করে শেয়ার করুন:', cleanUrl);
+      }
+    });
+
+    initData();
+  </script>
+</body>
+</html>
