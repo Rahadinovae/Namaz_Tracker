@@ -217,7 +217,6 @@
     }
     .badge-amber { background: var(--amber-100); color: var(--amber-900); }
     .badge-em { background: var(--em-100); color: var(--em-900); }
-    .badge-gray { background: var(--gray-100); color: var(--gray-600); }
 
     .stats-grid {
       display: grid;
@@ -226,10 +225,7 @@
       margin-top: 12px;
       text-align: center;
     }
-    .stat-box {
-      padding: 10px 6px;
-      border-radius: 12px;
-    }
+    .stat-box { padding: 10px 6px; border-radius: 12px; }
     .stat-box .num { font-size: 19px; font-weight: 700; line-height: 1.2; }
     .stat-box .lbl { font-size: 11px; margin-top: 2px; }
     .stat-em { background: var(--em-50); color: var(--em-800); }
@@ -263,17 +259,6 @@
       text-align: center;
       cursor: pointer;
     }
-    .notice-bar {
-      background: var(--amber-50);
-      border: 1px solid var(--amber-200);
-      color: var(--amber-900);
-      border-radius: 12px;
-      padding: 9px 12px;
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
 
     /* Prayer cards */
     .prayer-list > * + * { margin-top: 9px; }
@@ -299,21 +284,16 @@
       box-shadow: 0 3px 10px rgba(4, 120, 87, 0.22);
     }
     .prayer-card.locked {
-      background: #f8faf9;
+      background: #f5f7f6;
       border-color: var(--gray-200);
       color: var(--gray-500);
       cursor: not-allowed;
       opacity: 0.85;
     }
-    .prayer-card.locked.done {
-      background: #4b7c6d;
-      border-color: #4b7c6d;
-      color: #ecfdf5;
-    }
     .prayer-left { display: flex; align-items: center; gap: 11px; }
     .prayer-icon { font-size: 24px; line-height: 1; }
     .prayer-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .prayer-sub { font-size: 12px; opacity: 0.82; margin-top: 1px; }
+    .prayer-sub { font-size: 12px; opacity: 0.85; margin-top: 1px; }
     .check-circle {
       width: 34px; height: 34px; border-radius: 999px;
       display: flex; align-items: center; justify-content: center;
@@ -331,10 +311,6 @@
       background: var(--gray-100);
       color: var(--gray-500);
       font-size: 14px;
-    }
-    .prayer-card.locked.done .check-circle {
-      background: rgba(255,255,255,0.9);
-      color: #356657;
     }
 
     /* Leaderboard */
@@ -483,7 +459,6 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Print / PDF */
     @media print {
       body {
         background: #fff !important;
@@ -492,11 +467,7 @@
         print-color-adjust: exact !important;
       }
       .no-print { display: none !important; }
-      #report-printable {
-        border: none !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-      }
+      #report-printable { border: none !important; box-shadow: none !important; padding: 0 !important; }
       tr { page-break-inside: avoid; }
     }
   </style>
@@ -516,7 +487,7 @@
       <div class="header-actions">
         <button id="btn-share" class="hbtn">🔗 শেয়ার</button>
         <button id="btn-admin" class="hbtn hbtn-dark">🛡️ অ্যাডমিন</button>
-        <button id="btn-switch-user" class="hbtn hbtn-dark hidden" title="প্রোফাইল পরিবর্তন">👤</button>
+        <button id="btn-switch-user" class="hbtn hbtn-dark hidden" title="প্রোফাইল পরিবর্তন">👤 পরিবর্তন</button>
       </div>
     </div>
 
@@ -580,7 +551,7 @@
           </div>
           <button type="submit" class="btn-primary">প্রোফাইলে প্রবেশ করুন</button>
           <p style="font-size:11px;color:var(--gray-500);text-align:center;margin-top:8px;">
-            পিন ভুলে গেলে গ্রুপের অ্যাডমিনের সাথে যোগাযোগ করুন।
+            পিন ভুলে গেলে অ্যাডমিনের সাথে যোগাযোগ করুন।
           </p>
         </form>
       </div>
@@ -623,11 +594,6 @@
             <input type="date" id="date-picker" class="date-input-inline" />
           </div>
           <button id="btn-next-day" class="date-nav-btn">পরের দিন ▶</button>
-        </div>
-
-        <!-- লক নোটিস (আগের দিন দেখলে) -->
-        <div id="date-lock-notice" class="notice-bar hidden">
-          🔒 আগের দিনের রেকর্ড লক করা আছে। ভুল এন্ট্রি বা বাদ পড়া নামাজ সংশোধনের জন্য অ্যাডমিনের সাথে যোগাযোগ করুন।
         </div>
 
         <!-- ৫ ওয়াক্তের বাটন -->
@@ -697,7 +663,7 @@
         <div class="row-between">
           <div>
             <h2 style="font-size:18px;color:var(--amber-900);">🛡️ অ্যাডমিন কন্ট্রোল প্যানেল</h2>
-            <p style="font-size:12px;color:var(--amber-800);">যেকোনো সদস্যের ভুল এন্ট্রি, আগের দিনের নামাজ ও পিন সংশোধন করুন</p>
+            <p style="font-size:12px;color:var(--amber-800);">সদস্য যোগ, পিন পরিবর্তন ও যেকোনো তারিখের ভুল এন্ট্রি ঠিক করুন</p>
           </div>
           <div style="display:flex;gap:6px;">
             <button id="btn-admin-back" class="btn-sm btn-soft">← ফিরে যান</button>
@@ -711,7 +677,7 @@
         <button data-subtab="members" class="admin-subtab-btn">👥 সদস্য ও পিন</button>
       </div>
 
-      <!-- অ্যাডমিন সাব-ট্যাব ১: নামাজ এন্ট্রি সংশোধন -->
+      <!-- অ্যাডমিন সাব-ট্যাব ১: নামাজ সংশোধন -->
       <div id="admin-pane-entries" class="card stack">
         <div class="report-grid" style="margin-bottom:0;">
           <div>
@@ -719,13 +685,13 @@
             <select id="admin-entry-member" class="input"></select>
           </div>
           <div>
-            <label style="display:block;font-size:12px;font-weight:600;color:var(--gray-700);margin-bottom:4px;">তারিখ বাছাই করুন (যেকোনো দিন)</label>
+            <label style="display:block;font-size:12px;font-weight:600;color:var(--gray-700);margin-bottom:4px;">তারিখ বাছাই করুন</label>
             <input type="date" id="admin-entry-date" class="input" />
           </div>
         </div>
 
         <div class="row-between">
-          <span style="font-size:12px;color:var(--gray-600);">ওয়াক্তে ট্যাপ করে সাথে সাথে চালু/বন্ধ করুন:</span>
+          <span style="font-size:12px;color:var(--gray-600);">ওয়াক্তে ট্যাপ করে যুক্ত বা বাদ দিন:</span>
           <div style="display:flex;gap:6px;">
             <button id="btn-admin-mark-all" class="btn-sm btn-soft">সব ৫ ওয়াক্ত ✓</button>
             <button id="btn-admin-clear-all" class="btn-sm btn-danger">সব মুছুন</button>
@@ -737,8 +703,9 @@
 
       <!-- অ্যাডমিন সাব-ট্যাব ২: সদস্য ও পিন ম্যানেজমেন্ট -->
       <div id="admin-pane-members" class="card list-card hidden">
-        <div style="padding:12px;border-bottom:1px solid var(--gray-100);">
-          <input type="text" id="admin-member-search" class="input" placeholder="🔍 নাম বা এলাকা লিখে খুঁজুন..." />
+        <div style="padding:12px;border-bottom:1px solid var(--gray-100);display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="text" id="admin-member-search" class="input" style="flex:1;min-width:160px;" placeholder="🔍 নাম বা এলাকা খুঁজুন..." />
+          <button id="btn-admin-open-add" class="btn-primary btn-sm" style="padding:9px 14px;">➕ নতুন সদস্য</button>
         </div>
         <div id="admin-members-list"></div>
       </div>
@@ -750,15 +717,44 @@
   <div id="admin-login-modal" class="modal-bg hidden no-print">
     <div class="modal-box">
       <div class="row-between" style="margin-bottom:12px;">
-        <h3 style="font-size:17px;color:var(--em-950);">🛡️ অ্যাডমিন প্রবেশ</h3>
+        <h3 style="font-size:17px;color:var(--em-950);">🛡️ অ্যাডমিন লগইন</h3>
         <button id="btn-close-admin-login" style="font-size:22px;color:var(--gray-500);">&times;</button>
       </div>
       <form id="form-admin-login">
         <div class="field">
-          <label>অ্যাডমিন পিন দিন</label>
-          <input type="password" inputmode="numeric" id="admin-pin-input" class="input" required placeholder="অ্যাডমিন পিন লিখুন" />
+          <label>অ্যাডমিন ইউজারনেম</label>
+          <input type="text" id="admin-user-input" class="input" required placeholder="যেমন: admin" autocomplete="username" />
         </div>
-        <button type="submit" class="btn-primary">অ্যাডমিন প্যানেলে ঢুকুন</button>
+        <div class="field">
+          <label>অ্যাডমিন পাসওয়ার্ড / পিন</label>
+          <input type="password" id="admin-pin-input" class="input" required placeholder="পাসওয়ার্ড দিন" autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn-primary">লগইন করুন</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- অ্যাডমিন নতুন সদস্য যোগ মোডাল -->
+  <div id="admin-add-modal" class="modal-bg hidden no-print">
+    <div class="modal-box">
+      <div class="row-between" style="margin-bottom:12px;">
+        <h3 style="font-size:17px;color:var(--em-950);">➕ নতুন সদস্য যোগ করুন</h3>
+        <button id="btn-close-add-modal" style="font-size:22px;color:var(--gray-500);">&times;</button>
+      </div>
+      <form id="form-admin-add-member">
+        <div class="field">
+          <label>সদস্যের নাম *</label>
+          <input type="text" id="add-member-name" class="input" required placeholder="নাম লিখুন" />
+        </div>
+        <div class="field">
+          <label>মসজিদ/এলাকা (ঐচ্ছিক)</label>
+          <input type="text" id="add-member-area" class="input" placeholder="এলাকার নাম" />
+        </div>
+        <div class="field">
+          <label>৪ সংখ্যার পিন *</label>
+          <input type="tel" id="add-member-pin" class="input" maxlength="4" pattern="[0-9]{4}" required placeholder="যেমন: 1234" />
+        </div>
+        <button type="submit" class="btn-primary">সদস্য যুক্ত করুন</button>
       </form>
     </div>
   </div>
@@ -824,10 +820,10 @@
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     // =====================================================================
-    // অ্যাডমিন ও টাইম সেটিংস (প্রয়োজনে এখানে পরিবর্তন করুন)
+    // অ্যাডমিন লগইন তথ্য (প্রয়োজনে এখানে নিজের মতো পরিবর্তন করে নিন)
     // =====================================================================
-    const ADMIN_PIN = "2026"; // আপনার গোপন অ্যাডমিন পিন এখানে বদলে নিতে পারেন
-    const ALLOW_YESTERDAY_FOR_USERS = false; // true করলে সাধারণ সদস্যরা গতকালের নামাজও এডিট করতে পারবেন
+    const ADMIN_USERNAME = "admin";
+    const ADMIN_PASSWORD = "2026";
 
     // আপনার Firebase Config
     const firebaseConfig = {
@@ -849,20 +845,21 @@
       { key: 'isha', label: 'এশা', short: 'এ', icon: '🌙', badge: '' }
     ];
 
-    // বাংলাদেশের (ঢাকা) মাসভিত্তিক ওয়াক্ত শুরুর সময় [ঘণ্টা, মিনিট] (২৪ ঘণ্টা ফরম্যাট)
+    // বাংলাদেশের (ইসলামিক ফাউন্ডেশন / হানাফি) মাসভিত্তিক ওয়াক্ত শুরুর সময় [ঘণ্টা, মিনিট]
+    // যোহরের ওয়াক্ত শেষ হয়ে আসরের সময় শুরু হলেই কেবল আসর আনলক হবে
     const BD_WAQT_TIMES = {
-      1:  { fajr: [5, 15], dhuhr: [12, 0],  asr: [15, 45], maghrib: [17, 20], isha: [18, 40] },
-      2:  { fajr: [5, 0],  dhuhr: [12, 5],  asr: [16, 0],  maghrib: [17, 45], isha: [19, 0]  },
-      3:  { fajr: [4, 35], dhuhr: [12, 0],  asr: [16, 15], maghrib: [18, 0],  isha: [19, 15] },
-      4:  { fajr: [4, 5],  dhuhr: [11, 55], asr: [16, 20], maghrib: [18, 15], isha: [19, 30] },
-      5:  { fajr: [3, 45], dhuhr: [11, 50], asr: [16, 25], maghrib: [18, 30], isha: [19, 45] },
-      6:  { fajr: [3, 40], dhuhr: [11, 55], asr: [16, 30], maghrib: [18, 40], isha: [20, 0]  },
-      7:  { fajr: [3, 45], dhuhr: [12, 0],  asr: [16, 35], maghrib: [18, 40], isha: [19, 55] },
-      8:  { fajr: [4, 5],  dhuhr: [11, 55], asr: [16, 25], maghrib: [18, 15], isha: [19, 30] },
-      9:  { fajr: [4, 25], dhuhr: [11, 50], asr: [16, 0],  maghrib: [17, 50], isha: [19, 5]  },
-      10: { fajr: [4, 35], dhuhr: [11, 45], asr: [15, 45], maghrib: [17, 25], isha: [18, 40] },
-      11: { fajr: [4, 50], dhuhr: [11, 45], asr: [15, 35], maghrib: [17, 10], isha: [18, 25] },
-      12: { fajr: [5, 5],  dhuhr: [11, 50], asr: [15, 35], maghrib: [17, 10], isha: [18, 30] }
+      1:  { fajr: [5, 20], dhuhr: [12, 5],  asr: [15, 50], maghrib: [17, 25], isha: [18, 45] },
+      2:  { fajr: [5, 10], dhuhr: [12, 12], asr: [16, 10], maghrib: [17, 50], isha: [19, 5]  },
+      3:  { fajr: [4, 45], dhuhr: [12, 8],  asr: [16, 25], maghrib: [18, 8],  isha: [19, 20] },
+      4:  { fajr: [4, 15], dhuhr: [12, 0],  asr: [16, 30], maghrib: [18, 20], isha: [19, 35] },
+      5:  { fajr: [3, 50], dhuhr: [11, 57], asr: [16, 35], maghrib: [18, 33], isha: [19, 55] },
+      6:  { fajr: [3, 43], dhuhr: [12, 0],  asr: [16, 45], maghrib: [18, 46], isha: [20, 10] },
+      7:  { fajr: [3, 50], dhuhr: [12, 5],  asr: [16, 45], maghrib: [18, 46], isha: [20, 8]  },
+      8:  { fajr: [4, 10], dhuhr: [12, 3],  asr: [16, 35], maghrib: [18, 28], isha: [19, 45] },
+      9:  { fajr: [4, 28], dhuhr: [11, 55], asr: [16, 15], maghrib: [18, 0],  isha: [19, 15] },
+      10: { fajr: [4, 40], dhuhr: [11, 46], asr: [15, 55], maghrib: [17, 32], isha: [18, 48] },
+      11: { fajr: [4, 55], dhuhr: [11, 45], asr: [15, 40], maghrib: [17, 15], isha: [18, 33] },
+      12: { fajr: [5, 12], dhuhr: [11, 55], asr: [15, 38], maghrib: [17, 14], isha: [18, 35] }
     };
 
     const BN_MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
@@ -871,7 +868,7 @@
     const toBn = (val) => String(val).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
     const escapeHtml = (str = '') => String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
 
-    // সবসময় সঠিক বাংলাদেশ সময় (UTC+6)
+    // সঠিক বাংলাদেশ সময় (UTC+6)
     function getBDNow() {
       const bd = new Date(Date.now() + 6 * 60 * 60 * 1000);
       const year = bd.getUTCFullYear();
@@ -908,26 +905,26 @@
       return `${BN_MONTHS[m - 1]} ${toBn(y)}`;
     };
 
-    // সাধারণ সদস্য নির্দিষ্ট তারিখ ও ওয়াক্ত এডিট করতে পারবেন কি না যাচাই
+    // নিয়ম:
+    // ১. ভবিষ্যতের তারিখে কোনো নামাজ দেওয়া যাবে না
+    // ২. আগের যেকোনো তারিখে ৫ ওয়াক্ত নামাজ দেওয়া যাবে
+    // ৩. আজকের তারিখে শুধু যে ওয়াক্তের সময় শুরু হয়েছে সেগুলোই চালু থাকবে
     function checkUserWaqtAccess(dateStr, waqtKey) {
       const bd = getBDNow();
       if (dateStr > bd.dateStr) {
         return { allowed: false, reason: 'ভবিষ্যতের তারিখের নামাজ যুক্ত করা যাবে না' };
       }
-      const minAllowedDate = ALLOW_YESTERDAY_FOR_USERS ? shiftDate(bd.dateStr, -1) : bd.dateStr;
-      if (dateStr < minAllowedDate) {
-        return { allowed: false, reason: 'আগের দিনের রেকর্ড লক করা আছে (অ্যাডমিন ঠিক করতে পারবেন)' };
+      if (dateStr < bd.dateStr) {
+        return { allowed: true, reason: '' };
       }
-      if (dateStr === bd.dateStr) {
-        const [wh, wm] = BD_WAQT_TIMES[bd.month][waqtKey];
-        const startMin = wh * 60 + wm;
-        if (bd.totalMinutes < startMin) {
-          return {
-            allowed: false,
-            reason: `সময় হয়নি (শুরু: ${formatBnTime(wh, wm)})`,
-            startLabel: formatBnTime(wh, wm)
-          };
-        }
+      const [wh, wm] = BD_WAQT_TIMES[bd.month][waqtKey];
+      const startMin = wh * 60 + wm;
+      if (bd.totalMinutes < startMin) {
+        return {
+          allowed: false,
+          reason: `এখনো সময় হয়নি (শুরু: ${formatBnTime(wh, wm)})`,
+          startLabel: formatBnTime(wh, wm)
+        };
       }
       return { allowed: true, reason: '' };
     }
@@ -946,7 +943,7 @@
     const state = {
       members: [],
       logs: {},
-      logsByMember: {}, // দ্রুত হিসাবের জন্য ইনডেক্স
+      logsByMember: {},
       currentMemberId: localStorage.getItem('jamat_member_id') || null,
       selectedDate: initialBD.dateStr,
       activeTab: 'tracker',
@@ -975,7 +972,7 @@
 
     function saveLocalCache() {
       try {
-        localStorage.setItem('jamat_cache_v2', JSON.stringify({
+        localStorage.setItem('jamat_cache_v3', JSON.stringify({
           members: state.members,
           logs: state.logs
         }));
@@ -984,7 +981,7 @@
 
     function loadLocalCache() {
       try {
-        const raw = localStorage.getItem('jamat_cache_v2');
+        const raw = localStorage.getItem('jamat_cache_v3');
         if (!raw) return false;
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed.members) && parsed.logs) {
@@ -997,9 +994,8 @@
       return false;
     }
 
-    // --- Firebase চালু করা (অফলাইন ক্যাশসহ সুপার ফাস্ট) ---
+    // --- Firebase চালু ---
     function initData() {
-      // আগে থেকেই ক্যাশ থাকলে ০ সেকেন্ডে UI দেখানো
       const hasCache = loadLocalCache();
       if (hasCache) {
         document.getElementById('loading-box').classList.add('hidden');
@@ -1049,7 +1045,7 @@
       });
     }
 
-    // --- ডেটাবেস অপারেশন ---
+    // --- ডেটাবেস সেভ ---
     async function saveLog(memberId, date, logObj) {
       const docId = `${memberId}_${date}`;
       const payload = {
@@ -1063,7 +1059,6 @@
         updatedAt: Date.now()
       };
 
-      // তাৎক্ষণিক UI আপডেট (কোনো ল্যাগ ছাড়া)
       state.logs[docId] = payload;
       if (!state.logsByMember[memberId]) state.logsByMember[memberId] = {};
       state.logsByMember[memberId][date] = payload;
@@ -1077,7 +1072,7 @@
       }
     }
 
-    // --- দ্রুত হিসাব-নিকাশ ---
+    // --- দ্রুত হিসাব ---
     const EMPTY_LOG = { fajr: false, dhuhr: false, asr: false, maghrib: false, isha: false };
     const getLog = (memberId, date) => (state.logsByMember[memberId] && state.logsByMember[memberId][date]) || EMPTY_LOG;
     const countWaqts = (log) => (log.fajr?1:0) + (log.dhuhr?1:0) + (log.asr?1:0) + (log.maghrib?1:0) + (log.isha?1:0);
@@ -1123,7 +1118,7 @@
       return { total, fajr, streak: getStreak(memberId) };
     }
 
-    // --- শুধু অ্যাক্টিভ ট্যাব রেন্ডার (সুপার ফাস্ট) ---
+    // --- রেন্ডারিং ---
     function renderActiveTab() {
       ['tracker', 'leaderboard', 'report', 'admin'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', state.activeTab !== t);
@@ -1199,9 +1194,6 @@
       picker.max = bd.dateStr;
       document.getElementById('btn-next-day').disabled = (state.selectedDate >= bd.dateStr);
 
-      const minAllowed = ALLOW_YESTERDAY_FOR_USERS ? shiftDate(bd.dateStr, -1) : bd.dateStr;
-      document.getElementById('date-lock-notice').classList.toggle('hidden', state.selectedDate >= minAllowed);
-
       const container = document.getElementById('prayer-cards-container');
       container.innerHTML = WAQTS.map(w => {
         const done = !!dayLog[w.key];
@@ -1209,19 +1201,17 @@
         const locked = !access.allowed;
 
         let cls = 'prayer-card';
-        if (done) cls += ' done';
-        else if (w.key === 'fajr' && !locked) cls += ' fajr-idle';
         if (locked) cls += ' locked';
+        else if (done) cls += ' done';
+        else if (w.key === 'fajr') cls += ' fajr-idle';
 
         let subText = done ? 'আলহামদুলিল্লাহ, আদায় হয়েছে' : 'পড়ে থাকলে এখানে ট্যাপ করুন';
         if (locked) {
-          subText = done
-            ? 'আদায়কৃত (লক করা আছে)'
-            : (access.startLabel ? `সময় হয়নি — শুরু ${access.startLabel}` : 'লক করা আছে (আগের দিন)');
+          subText = access.startLabel ? `ওয়াক্ত শুরু হয়নি — শুরু ${access.startLabel}` : 'লক করা আছে';
         }
 
         const badgeHtml = w.badge
-          ? `<span class="badge" style="font-size:10px;padding:2px 7px;background:${done ? 'rgba(255,255,255,0.2)' : 'var(--amber-200)'};color:${done ? '#fff' : 'var(--amber-900)'};">${w.badge}</span>`
+          ? `<span class="badge" style="font-size:10px;padding:2px 7px;background:${(!locked && done) ? 'rgba(255,255,255,0.2)' : 'var(--amber-200)'};color:${(!locked && done) ? '#fff' : 'var(--amber-900)'};">${w.badge}</span>`
           : '';
 
         return `
@@ -1233,7 +1223,7 @@
                 <div class="prayer-sub">${subText}</div>
               </div>
             </div>
-            <div class="check-circle">${locked ? (done ? '✓' : '🔒') : '✓'}</div>
+            <div class="check-circle">${locked ? '🔒' : '✓'}</div>
           </button>
         `;
       }).join('');
@@ -1443,7 +1433,7 @@
       }
     }
 
-    // --- অ্যাডমিন প্যানেল রেন্ডার ---
+    // --- অ্যাডমিন প্যানেল ---
     function renderAdmin() {
       if (!state.isAdmin) {
         state.activeTab = 'tracker';
@@ -1522,7 +1512,7 @@
       }
     }
 
-    // --- ইভেন্ট ডেলিগেশন (প্রতিবার নতুন লিসেনার না লাগানোয় অনেক ফাস্ট) ---
+    // --- ইভেন্ট লিসেনার ---
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         state.activeTab = btn.getAttribute('data-tab');
@@ -1530,14 +1520,14 @@
       });
     });
 
-    // নামাজ কার্ড ক্লিক (ইভেন্ট ডেলিগেশন)
     document.getElementById('prayer-cards-container').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-waqt]');
       if (!btn || !state.currentMemberId) return;
       const key = btn.getAttribute('data-waqt');
       const access = checkUserWaqtAccess(state.selectedDate, key);
       if (!access.allowed) {
-        showToast('🔒 ' + access.reason);
+        const label = WAQTS.find(x => x.key === key).label;
+        showToast(`🔒 ${label}-এর ${access.reason}`);
         return;
       }
       const updated = { ...getLog(state.currentMemberId, state.selectedDate) };
@@ -1548,7 +1538,6 @@
       }
     });
 
-    // লিডারবোর্ডে সদস্য ক্লিক
     document.getElementById('tab-leaderboard').addEventListener('click', (e) => {
       const filterBtn = e.target.closest('.lb-filter-btn');
       if (filterBtn) {
@@ -1560,7 +1549,6 @@
       if (memberEl) openMemberModal(memberEl.getAttribute('data-open-member'));
     });
 
-    // লগইন / রেজিস্ট্রেশন ট্যাব
     document.getElementById('auth-tab-new').addEventListener('click', () => {
       document.getElementById('form-register').classList.remove('hidden');
       document.getElementById('form-login').classList.add('hidden');
@@ -1591,7 +1579,7 @@
         renderActiveTab();
       } catch (err) {
         console.error(err);
-        showToast('প্রোফাইল তৈরি করা যায়নি। ইন্টারনেট বা Rules চেক করুন।');
+        showToast('প্রোফাইল তৈরি করা যায়নি। ইন্টারনেট চেক করুন।');
       }
     });
 
@@ -1618,7 +1606,6 @@
       }
     });
 
-    // তারিখ নেভিগেশন
     document.getElementById('btn-prev-day').addEventListener('click', () => {
       state.selectedDate = shiftDate(state.selectedDate, -1);
       renderActiveTab();
@@ -1644,7 +1631,6 @@
       renderActiveTab();
     });
 
-    // রিপোর্ট কন্ট্রোল
     document.getElementById('report-type').addEventListener('change', (e) => {
       state.reportType = e.target.value;
       renderReportControls();
@@ -1665,9 +1651,10 @@
         state.activeTab = 'admin';
         renderActiveTab();
       } else {
+        document.getElementById('admin-user-input').value = '';
         document.getElementById('admin-pin-input').value = '';
         document.getElementById('admin-login-modal').classList.remove('hidden');
-        setTimeout(() => document.getElementById('admin-pin-input').focus(), 50);
+        setTimeout(() => document.getElementById('admin-user-input').focus(), 50);
       }
     });
 
@@ -1677,8 +1664,11 @@
 
     document.getElementById('form-admin-login').addEventListener('submit', (e) => {
       e.preventDefault();
-      const pin = document.getElementById('admin-pin-input').value.trim();
-      if (pin !== ADMIN_PIN) return showToast('অ্যাডমিন পিন সঠিক নয়!');
+      const user = document.getElementById('admin-user-input').value.trim().toLowerCase();
+      const pass = document.getElementById('admin-pin-input').value.trim();
+      if (user !== ADMIN_USERNAME.toLowerCase() || pass !== ADMIN_PASSWORD) {
+        return showToast('ইউজারনেম বা পাসওয়ার্ড সঠিক নয়!');
+      }
       state.isAdmin = true;
       sessionStorage.setItem('jamat_is_admin', '1');
       document.getElementById('admin-login-modal').classList.add('hidden');
@@ -1726,7 +1716,7 @@
       const updated = { ...getLog(state.adminEntryMemberId, state.adminEntryDate) };
       updated[key] = !updated[key];
       saveLog(state.adminEntryMemberId, state.adminEntryDate, updated);
-      showToast('অ্যাডমিন কর্তৃক আপডেট করা হয়েছে ✓');
+      showToast('অ্যাডমিন কর্তৃক আপডেট হয়েছে ✓');
     });
 
     document.getElementById('btn-admin-mark-all').addEventListener('click', () => {
@@ -1744,6 +1734,33 @@
     document.getElementById('admin-member-search').addEventListener('input', (e) => {
       state.adminSearch = e.target.value;
       renderAdmin();
+    });
+
+    // অ্যাডমিন থেকে নতুন সদস্য যোগ
+    document.getElementById('btn-admin-open-add').addEventListener('click', () => {
+      document.getElementById('form-admin-add-member').reset();
+      document.getElementById('admin-add-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-close-add-modal').addEventListener('click', () => {
+      document.getElementById('admin-add-modal').classList.add('hidden');
+    });
+
+    document.getElementById('form-admin-add-member').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('add-member-name').value.trim();
+      const area = document.getElementById('add-member-area').value.trim();
+      const pin = document.getElementById('add-member-pin').value.trim();
+      if (!/^\d{4}$/.test(pin)) return showToast('পিন অবশ্যই ৪ সংখ্যার ইংরেজি সংখ্যা হতে হবে');
+
+      try {
+        await addDoc(collection(db, 'members'), { name, area, pin, createdAt: Date.now() });
+        document.getElementById('admin-add-modal').classList.add('hidden');
+        showToast(`"${name}" নতুন সদস্য হিসেবে যুক্ত হয়েছেন ✓`);
+      } catch (err) {
+        console.error(err);
+        showToast('সদস্য যুক্ত করা যায়নি');
+      }
     });
 
     document.getElementById('admin-members-list').addEventListener('click', async (e) => {
@@ -1799,17 +1816,15 @@
       }
     });
 
-    // মোডাল বন্ধ করা
     document.getElementById('btn-close-modal').addEventListener('click', () => {
       document.getElementById('member-modal').classList.add('hidden');
     });
-    ['member-modal', 'admin-login-modal', 'admin-edit-modal'].forEach(id => {
+    ['member-modal', 'admin-login-modal', 'admin-edit-modal', 'admin-add-modal'].forEach(id => {
       document.getElementById(id).addEventListener('click', (e) => {
         if (e.target.id === id) e.target.classList.add('hidden');
       });
     });
 
-    // ক্লিন শেয়ার লিংক
     document.getElementById('btn-share').addEventListener('click', async () => {
       const cleanUrl = window.location.origin + window.location.pathname;
       if (navigator.share) {
